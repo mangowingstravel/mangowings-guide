@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ရန်ကုန်လေဆိပ် ထွက်ခွာလမ်းညွှန်</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 h-[100dvh] overflow-hidden text-gray-100 font-sans flex flex-col">
+
+    <header class="bg-gray-950 p-3 shadow-md flex items-center justify-center border-b border-gray-800 shrink-0">
+        <img src="img/mangowings.png" alt="MangoWings Logo" class="h-6 w-auto object-contain rounded" />
+    </header>
+
+    <main class="p-3 flex-1 w-full max-w-2xl mx-auto flex flex-col overflow-y-auto">
+        <div class="bg-gray-800 p-3 rounded-md shadow-sm mb-3 border border-gray-700 shrink-0">
+            <div class="flex items-center justify-between w-full mb-3" id="step-indicators"></div>
+            <div class="w-full bg-gray-700 h-1.5 rounded-sm">
+                <div id="progress-bar" class="bg-[#37b3f0] h-1.5 rounded-sm transition-all duration-500" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <div class="bg-gray-800 rounded-md shadow-sm border border-gray-700 p-4 mb-2 flex flex-col flex-1">
+            
+            <div class="flex-1 overflow-y-auto pr-1">
+                <h2 id="step-title" class="text-base font-bold text-gray-100 mb-3"></h2>
+                <p id="step-desc" class="text-gray-300 text-sm leading-relaxed mb-3"></p>
+                <div id="step-warning" class="bg-red-900/30 text-red-400 text-sm p-3 rounded-md mb-3 hidden border border-red-800/50 font-medium"></div>
+                
+                <div id="step-action-container" class="mt-4 mb-2 flex justify-center hidden">
+                    <button id="view-example-btn" class="px-5 py-2 bg-gray-700 text-gray-300 rounded-md text-sm font-semibold shadow-sm border border-gray-600 hover:bg-gray-600 transition-colors" onclick="showPopup()">
+                        နမူနာပုံကြည့်မယ်
+                    </button>
+                </div>
+            </div>
+            
+            <div class="mt-3 flex justify-between items-center border-t border-gray-700 pt-3 shrink-0">
+                <button id="prev-btn" class="px-4 py-2 bg-gray-700 text-gray-300 rounded-md text-sm font-medium disabled:opacity-50 cursor-pointer transition-colors hover:bg-gray-600" onclick="prevStep()">ရှေ့သို့</button>
+                <button id="next-btn" class="px-5 py-2 bg-[#37b3f0] text-gray-900 rounded-md text-sm font-bold shadow-sm transition-colors hover:opacity-90" onclick="nextStep()">ဒီအဆင့် ပြီးပါပြီ</button>
+            </div>
+        </div>
+    </main>
+
+    <div id="image-popup" class="fixed inset-0 bg-gray-950/80 z-50 flex items-center justify-center p-4 hidden" onclick="closePopup()">
+        <div class="bg-gray-800 p-5 rounded-lg shadow-xl relative max-w-lg w-full max-h-[90dvh] flex flex-col" onclick="event.stopPropagation()">
+            <button class="absolute top-2 right-2 text-gray-400 hover:text-red-400 transition" onclick="closePopup()">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+            <p class="text-sm text-gray-500 font-bold mb-3 uppercase text-center shrink-0">နမူနာပုံ</p>
+            <div class="overflow-y-auto flex-1 flex justify-center">
+                <img id="popup-image" src="" alt="Step Reference Image" class="max-w-full h-auto object-contain rounded-md" />
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-gray-950 text-gray-500 py-3 text-center text-[10px] sm:text-xs border-t border-gray-800 flex flex-col items-center justify-center shrink-0">
+        <p class="mb-2">&copy; 2026 MangoWings. All rights reserved.</p>
+        <a href="https://www.tiktok.com/@mangowingstravel" target="_blank" rel="noopener noreferrer" class="flex items-center space-x-1.5 text-gray-400 hover:text-[#37b3f0] transition-colors group">
+            <svg class="w-4 h-4 group-hover:scale-110 transition-transform" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"></path>
+            </svg>
+            <span class="font-medium tracking-wide">@mangowingstravel</span>
+        </a>
+    </footer>
+
+    <script>
+        const steps = [
+            { id: 1, title: "လေဆိပ်သို့ ရောက်ရှိခြင်း", desc: "လေယာဉ်မထွက်မီ အနည်းဆုံး (၃) နာရီကြိုပြီး လေဆိပ်ကို ရောက်အောင် လာပေးပါ။", warning: "ရန်ကုန်ကားပိတ်တာကြောင့် အချိန်ကပ်မှသွားရင် လေယာဉ်လွတ်တတ်ပါတယ်။" },
+            { id: 2, title: "Terminal 1 ဝင်ပေါက်", desc: "နိုင်ငံတကာထွက်ခွာ (Terminal 1) ဝင်ပေါက် Gate 3 (သို့) 4 ကနေ ဝင်ပေးပါ။ ဝင်ဝင်ချင်း အိတ်အားလုံးကို X-ray စက်ပေါ် တင်ရပါမယ်။", warning: "" },
+            { id: 3, title: "Check-in နှင့် Boarding Pass ယူခြင်း", desc: "မိမိစီးရမယ့် လေကြောင်းလိုင်း ကောင်တာကို ရှာပါ။ Passport နဲ့ e-ticket ပြပြီး အိတ်ကြီးတွေကို အပ်ပါ။ Departure Card ထုတ်ပေးရင် ဖြည့်ပါ။", warning: "Power Bank ကို လက်ကိုင်အိတ်ထဲသာ ထည့်ရပါမယ်။ အပ်မည့်အိတ်ထဲ လုံးဝ မထည့်ပါနဲ့။", image: "img/depart.png" },
+            { id: 4, title: "လဝက (Immigration) ဖြတ်ကျော်ခြင်း", desc: "Check-in ပြီးရင် ပြည်ပထွက်ခွာ (Departure) ဘက် စက်လှေကားပေါ်ကို ဆက်သွားပါ။ မြန်မာနိုင်ငံသား တန်းမှာ တန်းစီပါ။", warning: "" },
+            { id: 5, title: "နောက်ဆုံး လုံခြုံရေးဂိတ် ဖြတ်ခြင်း", desc: "လဝက ဖြတ်ပြီးတာနဲ့ လက်ကိုင်အိတ်တွေကို နောက်ဆုံး X-ray ဖြတ်ရပါမယ်။ ဖိနပ်၊ ခါးပတ်၊ နာရီ ချွတ်ပြရတတ်ပါတယ်။", warning: "ရေဘူး၊ အရည်၊ အလှကုန် 100ml ထက်ကျော်သော ဗူးများ ယူသွားခွင့် မရှိပါ။" },
+            { id: 6, title: "Boarding Gate သို့ သွားခြင်း", desc: "Boarding Pass ပေါ်မှာ ရေးထားတဲ့ Gate Number ကို ရှာပါ။", warning: "အဲ့ဒီဂိတ်ရှေ့ကို လေယာဉ်မထွက်မီ ၄၅ မိနစ် အလိုမှာ မဖြစ်မနေ ရောက်နေရပါမယ်။" }
+        ];
+
+        let currentStep = 0;
+
+        function render() {
+            document.getElementById('step-title').innerText = `အဆင့် (${steps[currentStep].id}) - ${steps[currentStep].title}`;
+            document.getElementById('step-desc').innerText = steps[currentStep].desc;
+            
+            const warningEl = document.getElementById('step-warning');
+            if(steps[currentStep].warning) {
+                warningEl.innerText = "သတိပြုရန် - " + steps[currentStep].warning;
+                warningEl.classList.remove('hidden');
+            } else {
+                warningEl.classList.add('hidden');
+            }
+
+            const stepActionContainerEl = document.getElementById('step-action-container');
+            if(steps[currentStep].image) {
+                stepActionContainerEl.classList.remove('hidden');
+                document.getElementById('popup-image').src = steps[currentStep].image;
+            } else {
+                stepActionContainerEl.classList.add('hidden');
+            }
+
+            document.getElementById('prev-btn').disabled = currentStep === 0;
+            
+            const nextBtn = document.getElementById('next-btn');
+            if (currentStep === steps.length - 1) {
+                nextBtn.innerText = "အဆုံးသတ်မည်";
+                nextBtn.className = "px-5 py-2 bg-green-500 text-gray-900 rounded-md text-sm font-bold shadow-sm hover:bg-green-400 transition-colors";
+            } else {
+                nextBtn.innerText = "ဒီအဆင့် ပြီးပါပြီ";
+                nextBtn.className = "px-5 py-2 bg-[#37b3f0] text-gray-900 rounded-md text-sm font-bold shadow-sm hover:opacity-90 transition-colors";
+            }
+
+            const progress = (currentStep / (steps.length - 1)) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+
+            renderIndicators();
+        }
+
+        function renderIndicators() {
+            const container = document.getElementById('step-indicators');
+            container.innerHTML = steps.map((step, index) => {
+                let classes = "w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-md text-xs sm:text-sm font-bold transition-colors cursor-pointer ";
+                if (index === currentStep) {
+                    classes += "bg-[#37b3f0] text-gray-900 shadow-md";
+                } else if (index < currentStep) {
+                    classes += "bg-green-500 text-gray-900 shadow-sm border border-green-600 hover:bg-green-400";
+                } else {
+                    classes += "bg-gray-800 text-gray-500 border border-gray-700 hover:bg-gray-700";
+                }
+                return `<div onclick="goToStep(${index})" class="${classes}">${step.id}</div>`;
+            }).join('');
+        }
+
+        function nextStep() {
+            if (currentStep < steps.length - 1) {
+                currentStep++;
+                render();
+            } else {
+                alert("အားလုံးပြီးဆုံးပါပြီ! ခရီးစဉ် ချောမွေ့ပါစေ။");
+                currentStep = 0; 
+                render();
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 0) {
+                currentStep--;
+                render();
+            }
+        }
+
+        function goToStep(index) {
+            currentStep = index;
+            render();
+        }
+
+        function showPopup() {
+            document.getElementById('image-popup').classList.remove('hidden');
+        }
+
+        function closePopup() {
+            document.getElementById('image-popup').classList.add('hidden');
+        }
+
+        render();
+    </script>
+</body>
+</html>
